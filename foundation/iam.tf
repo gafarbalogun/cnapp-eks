@@ -1,7 +1,7 @@
 
 #creates the admin user
-resource "aws_iam_user" "vuln_admin" {
-  name = "vuln-admin"
+resource "aws_iam_user" "gafar_admin" {
+  name = "Gafar.ADMIN"
 
   tags = {
     tag-key = "cnapp-eks"
@@ -16,7 +16,7 @@ resource "aws_iam_group" "vuln_admins" {
 resource "aws_iam_group_membership" "vuln_admins" {
   name  = "vuln-admins-membership"
   group = aws_iam_group.vuln_admins.name
-  users = [aws_iam_user.vuln_admin.name]
+  users = [aws_iam_user.gafar_admin.name]
 }
 #attaches AdministratorAccess to the group
 resource "aws_iam_group_policy_attachment" "admin_access" {
@@ -25,14 +25,14 @@ resource "aws_iam_group_policy_attachment" "admin_access" {
 
 }
 #enables console login for the user
-resource "aws_iam_user_login_profile" "vuln_admin" {
-  user                    = aws_iam_user.vuln_admin.name
+resource "aws_iam_user_login_profile" "gafar_admin" {
+  user                    = aws_iam_user.gafar_admin.name
   password_reset_required = true
 
 }
 #/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-
 
-# assumed by vuln-admin for admin operations
+# assumed by Gafar.ADMIN for admin operations
 resource "aws_iam_role" "eks_admin_role" {
   name = "gafar.eks.admin.role"
 
@@ -43,7 +43,7 @@ resource "aws_iam_role" "eks_admin_role" {
         Action = "sts:AssumeRole"
         Effect = "Allow"
         Principal = {
-          AWS = "arn:aws:iam::${var.account_id}:user/vuln-admin"
+          AWS = "arn:aws:iam::${var.account_id}:user/Gafar.ADMIN"
         }
       }
     ]
@@ -135,7 +135,7 @@ resource "aws_iam_role" "terraform_role" {
         Action = "sts:AssumeRole"
         Effect = "Allow"
         Principal = {
-          AWS = "arn:aws:iam::${var.account_id}:user/vuln-admin"
+          AWS = "arn:aws:iam::${var.account_id}:user/Gafar.ADMIN"
         }
       }
     ]

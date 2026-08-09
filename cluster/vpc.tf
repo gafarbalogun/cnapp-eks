@@ -19,7 +19,7 @@ resource "aws_subnet" "vuln_public_subnet_a" {
   availability_zone = "us-east-2a"
   tags = {
     Name                                 = "vuln-public-subnet-1"
-    "kubernetes.io/cluster/vuln_cluster" = "shared"
+    "kubernetes.io/cluster/vuln-cluster" = "shared"
     "kubernetes.io/role/elb"             = "1"
   }
 }
@@ -30,7 +30,7 @@ resource "aws_subnet" "vuln_private_subnet_a" {
   availability_zone = "us-east-2a"
   tags = {
     Name                                 = "vuln-private-subnet-1"
-    "kubernetes.io/cluster/vuln_cluster" = "shared"
+    "kubernetes.io/cluster/vuln-cluster" = "shared"
     "kubernetes.io/role/internal-elb"    = "1"
   }
 }
@@ -41,7 +41,7 @@ resource "aws_subnet" "vuln_public_subnet_b" {
   availability_zone = "us-east-2b"
   tags = {
     Name                                 = "vuln-public-subnet-2"
-    "kubernetes.io/cluster/vuln_cluster" = "shared"
+    "kubernetes.io/cluster/vuln-cluster" = "shared"
     "kubernetes.io/role/elb"             = "1"
   }
 }
@@ -52,7 +52,7 @@ resource "aws_subnet" "vuln_private_subnet_b" {
   availability_zone = "us-east-2b"
   tags = {
     Name                                 = "vuln-private-subnet-2"
-    "kubernetes.io/cluster/vuln_cluster" = "shared"
+    "kubernetes.io/cluster/vuln-cluster" = "shared"
     "kubernetes.io/role/internal-elb"    = "1"
   }
 }

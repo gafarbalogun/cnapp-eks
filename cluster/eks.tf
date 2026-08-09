@@ -1,7 +1,7 @@
 # --- EKS Cluster ---
 
 resource "aws_eks_cluster" "vuln_cluster" {
-  name     = "vuln_cluster"
+  name     = "vuln-cluster"
   version  = "1.31"
   role_arn = data.terraform_remote_state.foundation.outputs.eks_cluster_role_arn
 
@@ -28,19 +28,19 @@ resource "aws_eks_cluster" "vuln_cluster" {
   enabled_cluster_log_types = ["api", "audit", "authenticator", "controllerManager", "scheduler"]
 
   tags = {
-    Name = "vuln_cluster"
+    Name = "vuln-cluster"
   }
 }
 
 # --- EKS Access Entry ---
 
-resource "aws_eks_access_entry" "vuln_admin" {
+resource "aws_eks_access_entry" "gafar_admin" {
   cluster_name  = aws_eks_cluster.vuln_cluster.name
   principal_arn = data.terraform_remote_state.foundation.outputs.eks_admin_role_arn
   type          = "STANDARD"
 }
 
-resource "aws_eks_access_policy_association" "vuln_admin" {
+resource "aws_eks_access_policy_association" "gafar_admin" {
   cluster_name  = aws_eks_cluster.vuln_cluster.name
   principal_arn = data.terraform_remote_state.foundation.outputs.eks_admin_role_arn
   policy_arn    = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy"

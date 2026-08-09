@@ -1,4 +1,4 @@
-/*# -- S3 bucket for flowlogs --
+# -- S3 bucket for flowlogs --
 
 resource "aws_s3_bucket" "vuln_flow_logs_store" {
   bucket = "vuln-flow-logs-${var.account_id}"
@@ -23,7 +23,4 @@ resource "aws_flow_log" "vuln_vpc_flow_logs" {
   log_destination_type = "s3"
   traffic_type         = "ALL"
   vpc_id               = aws_vpc.vuln_vpc.id
-
 }
-*/
-
