@@ -2,7 +2,7 @@
   source  = "terraform-aws-modules/s3-bucket/aws"
   version = "~> 4.0"
 
-  bucket = "cnapp-eks-terraform-state-${var.account_id}"
+  bucket = "vuln-eks-terraform-state-${var.account_id}"
 
   # state bucket should not be public
   block_public_acls       = true
@@ -27,8 +27,8 @@
 }
 
 */
-resource "aws_s3_bucket" "cnapp_eks_terraform_state" {
-  bucket = "cnapp-eks-terraform-state-${var.account_id}"
+resource "aws_s3_bucket" "vuln_eks_terraform_state" {
+  bucket = "vuln-eks-terraform-state-${var.account_id}"
 
   tags = {
     Name = "Foundation and Cluster State"
@@ -39,16 +39,16 @@ resource "aws_s3_bucket" "cnapp_eks_terraform_state" {
   }
 }
 
-resource "aws_s3_bucket_public_access_block" "cnapp_eks_terraform_state" {
-  bucket                  = aws_s3_bucket.cnapp_eks_terraform_state.id
+resource "aws_s3_bucket_public_access_block" "vuln_eks_terraform_state" {
+  bucket                  = aws_s3_bucket.vuln_eks_terraform_state.id
   block_public_acls       = true
   block_public_policy     = true
   ignore_public_acls      = true
   restrict_public_buckets = true
 }
 
-resource "aws_s3_bucket_server_side_encryption_configuration" "cnapp_eks_terraform_state" {
-  bucket = aws_s3_bucket.cnapp_eks_terraform_state.id
+resource "aws_s3_bucket_server_side_encryption_configuration" "vuln_eks_terraform_state" {
+  bucket = aws_s3_bucket.vuln_eks_terraform_state.id
 
   rule {
     apply_server_side_encryption_by_default {
@@ -57,4 +57,3 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "cnapp_eks_terrafo
     }
   }
 }
-

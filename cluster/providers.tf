@@ -19,5 +19,5 @@ terraform {
 
 provider "aws" {
   region  = var.region
-  profile = "cnapp"
+  profile = "terraform"
 }

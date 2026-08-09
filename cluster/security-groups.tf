@@ -1,9 +1,9 @@
 # --- ECR Endpoints SG ---
 
-resource "aws_security_group" "cnapp_ecr_sg" {
-  name        = "cnapp-ecr-sg"
+resource "aws_security_group" "vuln_ecr_sg" {
+  name        = "vuln-ecr-sg"
   description = "Allow HTTPS inbound traffic for ECR endpoints"
-  vpc_id      = aws_vpc.cnapp_vpc.id
+  vpc_id      = aws_vpc.vuln_vpc.id
 
   ingress {
     from_port   = 443
@@ -20,16 +20,16 @@ resource "aws_security_group" "cnapp_ecr_sg" {
   }
 
   tags = {
-    Name = "cnapp-ecr-sg"
+    Name = "vuln-ecr-sg"
   }
 }
 
 # --- Control Plane SG ---
 
-resource "aws_security_group" "cnapp_controlplane_sg" {
-  name        = "cnapp-controlplane-sg"
+resource "aws_security_group" "vuln_controlplane_sg" {
+  name        = "vuln-controlplane-sg"
   description = "EKS control plane security group"
-  vpc_id      = aws_vpc.cnapp_vpc.id
+  vpc_id      = aws_vpc.vuln_vpc.id
 
   egress {
     from_port   = 0
@@ -39,16 +39,16 @@ resource "aws_security_group" "cnapp_controlplane_sg" {
   }
 
   tags = {
-    Name = "cnapp-controlplane-sg"
+    Name = "vuln-controlplane-sg"
   }
 }
 
 # --- Node SG ---
 
-resource "aws_security_group" "cnapp_node_sg" {
-  name        = "cnapp-node-sg"
+resource "aws_security_group" "vuln_node_sg" {
+  name        = "vuln-node-sg"
   description = "EKS worker node security group"
-  vpc_id      = aws_vpc.cnapp_vpc.id
+  vpc_id      = aws_vpc.vuln_vpc.id
 
   egress {
     from_port   = 0
@@ -58,7 +58,7 @@ resource "aws_security_group" "cnapp_node_sg" {
   }
 
   tags = {
-    Name = "cnapp-node-sg"
+    Name = "vuln-node-sg"
   }
 }
 
@@ -70,8 +70,8 @@ resource "aws_security_group_rule" "controlplane_ingress_from_nodes" {
   from_port                = 443
   to_port                  = 443
   protocol                 = "tcp"
-  security_group_id        = aws_security_group.cnapp_controlplane_sg.id
-  source_security_group_id = aws_security_group.cnapp_node_sg.id
+  security_group_id        = aws_security_group.vuln_controlplane_sg.id
+  source_security_group_id = aws_security_group.vuln_node_sg.id
   description              = "Allow HTTPS from node SG"
 }
 
@@ -81,8 +81,8 @@ resource "aws_security_group_rule" "node_ingress_443_from_controlplane" {
   from_port                = 443
   to_port                  = 443
   protocol                 = "tcp"
-  security_group_id        = aws_security_group.cnapp_node_sg.id
-  source_security_group_id = aws_security_group.cnapp_controlplane_sg.id
+  security_group_id        = aws_security_group.vuln_node_sg.id
+  source_security_group_id = aws_security_group.vuln_controlplane_sg.id
   description              = "Allow HTTPS from control plane SG"
 }
 
@@ -92,8 +92,8 @@ resource "aws_security_group_rule" "node_ingress_10250_from_controlplane" {
   from_port                = 10250
   to_port                  = 10250
   protocol                 = "tcp"
-  security_group_id        = aws_security_group.cnapp_node_sg.id
-  source_security_group_id = aws_security_group.cnapp_controlplane_sg.id
+  security_group_id        = aws_security_group.vuln_node_sg.id
+  source_security_group_id = aws_security_group.vuln_controlplane_sg.id
   description              = "Allow kubelet from control plane SG"
 }
 
@@ -103,7 +103,7 @@ resource "aws_security_group_rule" "node_ingress_self" {
   from_port         = 0
   to_port           = 0
   protocol          = "-1"
-  security_group_id = aws_security_group.cnapp_node_sg.id
+  security_group_id = aws_security_group.vuln_node_sg.id
   self              = true
   description       = "Allow all traffic between nodes"
 }
