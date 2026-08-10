@@ -4,7 +4,7 @@ resource "aws_iam_user" "gafar_admin" {
   name = "Gafar.ADMIN"
 
   tags = {
-    tag-key = "cnapp-eks"
+    project = "vuln-cluster"
   }
 
 }
