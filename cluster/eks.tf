@@ -50,6 +50,22 @@ resource "aws_eks_access_policy_association" "gafar_admin" {
   }
 }
 
+resource "aws_eks_access_entry" "gafar_cli" {
+  cluster_name  = aws_eks_cluster.vuln_cluster.name
+  principal_arn = "arn:aws:iam::${var.account_id}:user/gafar-cli"
+  type          = "STANDARD"
+}
+
+resource "aws_eks_access_policy_association" "gafar_cli" {
+  cluster_name  = aws_eks_cluster.vuln_cluster.name
+  principal_arn = "arn:aws:iam::${var.account_id}:user/gafar-cli"
+  policy_arn    = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy"
+
+  access_scope {
+    type = "cluster"
+  }
+}
+
 # --- Node Group ---
 
 resource "aws_eks_node_group" "vuln_node_group" {
@@ -96,9 +112,10 @@ resource "aws_eks_addon" "coredns" {
 }
 
 resource "aws_eks_addon" "ebs_csi_driver" {
-  cluster_name = aws_eks_cluster.vuln_cluster.name
-  addon_name   = "aws-ebs-csi-driver"
-  depends_on   = [aws_eks_node_group.vuln_node_group]
+  cluster_name             = aws_eks_cluster.vuln_cluster.name
+  addon_name               = "aws-ebs-csi-driver"
+  service_account_role_arn = aws_iam_role.ebs_csi_driver.arn
+  depends_on               = [aws_eks_node_group.vuln_node_group]
 }
 
 # --- OIDC Provider ---
@@ -115,4 +132,41 @@ resource "aws_iam_openid_connect_provider" "vuln_cluster" {
   tags = {
     Name = "vuln-cluster-oidc"
   }
+}
+
+# --- IRSA Role: EBS CSI Driver ---
+# Trusted only by the ebs-csi-controller-sa service account in kube-system,
+# via the cluster's OIDC provider (no other pod can assume this role).
+
+resource "aws_iam_role" "ebs_csi_driver" {
+  name = "gafar.eks.ebs-csi-driver.role"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Action = "sts:AssumeRoleWithWebIdentity"
+        Effect = "Allow"
+        Principal = {
+          Federated = aws_iam_openid_connect_provider.vuln_cluster.arn
+        }
+        Condition = {
+          StringEquals = {
+            "${replace(aws_iam_openid_connect_provider.vuln_cluster.url, "https://", "")}:sub" = "system:serviceaccount:kube-system:ebs-csi-controller-sa"
+            "${replace(aws_iam_openid_connect_provider.vuln_cluster.url, "https://", "")}:aud" = "sts.amazonaws.com"
+           
+           }
+        }
+       }
+    ]
+  })
+
+  tags = {
+    Name = "vuln-cluster-ebs-csi-driver"
+  }
+}
+
+resource "aws_iam_role_policy_attachment" "ebs_csi_driver" {
+  role = aws_iam_role.ebs_csi_driver.name
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonEBSCSIDriverPolicy"
 }

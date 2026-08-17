@@ -26,7 +26,7 @@ I'm writing this up as I go on Medium: [medium.com/@gafar.cloud](https://medium.
 
 ## Status
 
-Mid-build. The foundation layer (KMS, IAM roles, Terraform state backend) is up. Networking and the EKS cluster are next, then monitoring, then the security tooling itself.
+The EKS cluster is up and healthy: node group, all add-ons, and cluster access (IAM → Kubernetes RBAC via EKS access entries and IRSA) are confirmed working. Next up: Prowler and Falco, deployed via Helm, as the first security tooling on the cluster.
 
 ## Stack
 
@@ -36,3 +36,7 @@ Mid-build. The foundation layer (KMS, IAM roles, Terraform state backend) is up.
 - Prometheus / Grafana via `kube-prometheus-stack`
 
 More to come as the build progresses.
+
+## Contributors
+
+Gafar Balogun ([@gafarbalogun](https://github.com/gafarbalogun)) — sole contributor.

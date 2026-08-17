@@ -6,3 +6,4 @@
 backend.hcl
 .DS_Store
 backend_local.hcl
+tfplan*
